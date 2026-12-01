@@ -9,10 +9,10 @@ pub fn part1() {
             acc
         });
     let mut frequencies = frequencies.iter().collect::<Vec<_>>();
-    frequencies.sort_unstable_by(|(_, a), (_, b)| b.cmp(a));
     let result = frequencies
+        .select_nth_unstable_by(3, |(_, a), (_, b)| b.cmp(a))
+        .0
         .iter()
-        .take(3)
         .fold(1, |acc, (curr, _)| acc * *curr);
     dbg!(result);
 }
@@ -26,10 +26,10 @@ pub fn part2() {
             acc
         });
     let mut frequencies = frequencies.iter().collect::<Vec<_>>();
-    frequencies.sort_unstable_by(|(_, a), (_, b)| a.cmp(b));
     let result = frequencies
+        .select_nth_unstable_by(3, |(_, a), (_, b)| a.cmp(b))
+        .0
         .iter()
-        .take(3)
         .fold(1, |acc, (curr, _)| acc * *curr);
     dbg!(result);
 }
