@@ -56,7 +56,7 @@ pub fn part2() {
 
     let mut loss = 0;
     let mut curr_gap = 0;
-    for (i, char) in pattern.chars().enumerate() {
+    for char in pattern.chars() {
         curr_gap += 1;
         if found_chars.contains(&char) {
             loss += curr_gap;
