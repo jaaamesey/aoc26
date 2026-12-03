@@ -21,7 +21,6 @@ pub fn part1() {
                     break;
                 }
                 if grid[y + dist][x] && grid[y][x + dist] && grid[y + dist][x + dist] {
-                    dbg!(y, x);
                     count += 1;
                 }
             }
