@@ -1,4 +1,4 @@
-#[path = "./day02/mod.rs"]
+#[path = "./day03/mod.rs"]
 mod day;
 
 fn main() {
