@@ -22,27 +22,25 @@ pub fn part2() {
 
 fn get_shortest_pattern_length(line: &Vec<char>, fingerprint: &mut HashMap<usize, char>) -> usize {
     // This happened to produce the right answer in both test and real, but worst case we could add extra checks?
-    let mut shortest_theoretical_pattern_length = 1;
+    let mut shortest_possible = 1;
     loop {
         fingerprint.clear();
-        let pattern_length_guess = shortest_theoretical_pattern_length;
 
-        let mut known_not_pattern = false;
+        let mut length_ruled_out = false;
         for i in 0..line.len() {
             if line[i] == '?' {
                 continue;
             }
-            let index_in_pattern = i % pattern_length_guess;
+            let index_in_pattern = i % shortest_possible;
             let existing = fingerprint.insert(index_in_pattern, line[i]);
             if existing.is_some() && existing.unwrap() != line[i] {
-                known_not_pattern = true;
-                shortest_theoretical_pattern_length += 1;
+                length_ruled_out = true;
+                shortest_possible += 1;
                 break;
             }
         }
-        if known_not_pattern {
-            continue;
+        if !length_ruled_out {
+            return shortest_possible;
         }
-        return shortest_theoretical_pattern_length;
     }
 }
