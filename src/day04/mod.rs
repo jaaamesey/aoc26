@@ -72,11 +72,32 @@ pub fn part2() {
         .chars()
         .filter(|c| !c.is_whitespace())
         .collect::<Vec<char>>();
-    let char_indexes_to_replace: Vec<usize> = (0..line.len()).filter(|i| line[*i] == '?').collect();
     let mut shortest_pattern_length = usize::MAX;
+    dbg!(line.len());
     loop {
-        for i in &char_indexes_to_replace {
-            line[*i] = colors[fastrand::usize(0..colors.len())];
+        let mut line = line.clone();
+        // smaller than 2000
+        let pattern_length_guess =
+            fastrand::usize(12..shortest_pattern_length.min(2000).min(line.len() / 2));
+        for i in 0..pattern_length_guess {
+            if line[i] != '?' {
+                continue;
+            };
+            line[i] = colors[fastrand::usize(0..colors.len())];
+        }
+        let mut known_not_pattern = false;
+        for i in pattern_length_guess..line.len() {
+            if line[i] != '?' {
+                if line[i] != line[i % pattern_length_guess] {
+                    known_not_pattern = true;
+                    break;
+                }
+                continue;
+            };
+            line[i] = line[i % pattern_length_guess];
+        }
+        if known_not_pattern {
+            continue;
         }
 
         let last = shortest_pattern_length;
@@ -86,3 +107,8 @@ pub fn part2() {
         }
     }
 }
+
+// ??bg?v?? needs to be filled with pattern bvbg. why?
+// sidenote: do we even need to know the pattern? or just the size?
+
+// or maybe we just put a heuristic in front of the brute force?
