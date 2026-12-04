@@ -1,9 +1,10 @@
 use hashbrown::HashMap;
 
 pub fn part1() {
+    let mut fingerprint = HashMap::with_capacity(20);
     let sum: usize = include_str!("./real_input.txt")
         .lines()
-        .map(|line| get_shortest_pattern_length(&line.chars().collect()))
+        .map(|line| get_shortest_pattern_length(&line.chars().collect(), &mut fingerprint))
         .sum();
     dbg!(sum);
 }
@@ -13,13 +14,15 @@ pub fn part2() {
         .chars()
         .filter(|c| !c.is_whitespace())
         .collect::<Vec<char>>();
-    dbg!(get_shortest_pattern_length(&line));
+    dbg!(get_shortest_pattern_length(
+        &line,
+        &mut HashMap::with_capacity(line.len())
+    ));
 }
 
-fn get_shortest_pattern_length(line: &Vec<char>) -> usize {
+fn get_shortest_pattern_length(line: &Vec<char>, fingerprint: &mut HashMap<usize, char>) -> usize {
     // This happened to produce the right answer in both test and real, but worst case we could add extra checks?
     let mut shortest_theoretical_pattern_length = 1;
-    let mut fingerprint = HashMap::<usize, char>::with_capacity(line.len());
     loop {
         fingerprint.clear();
         let pattern_length_guess = shortest_theoretical_pattern_length;
