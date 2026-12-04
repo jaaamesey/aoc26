@@ -1,3 +1,4 @@
+use hashbrown::{HashMap, HashSet};
 use radix_fmt::radix_6;
 
 pub fn part1() {
@@ -68,17 +69,40 @@ fn get_pattern_length(line: &Vec<char>) -> usize {
 
 pub fn part2() {
     let colors = vec!['r', 'o', 'y', 'g', 'b', 'v'];
-    let mut line = include_str!("./test_input.txt")
+    let mut line = include_str!("./real_input.txt")
         .chars()
         .filter(|c| !c.is_whitespace())
         .collect::<Vec<char>>();
-    let mut shortest_pattern_length = usize::MAX;
     dbg!(line.len());
+    // <pattern_length, <index_in_pattern, known_char>>
+    let mut pattern_fingerprints = HashMap::<usize, HashMap<usize, char>>::new();
+    let mut impossible_pattern_lengths = HashSet::<usize>::new();
+    let mut shortest_theoretical_pattern_length = 1;
     loop {
+        let mut shortest_pattern_length = usize::MAX;
         let mut line = line.clone();
-        // smaller than 2000
-        let pattern_length_guess =
-            fastrand::usize(12..shortest_pattern_length.min(2000).min(line.len() / 2));
+        // smaller than 2000, probably 1675 or above
+        let pattern_length_guess = shortest_theoretical_pattern_length;
+
+        let mut fingerprint = HashMap::<usize, char>::new();
+        let mut known_not_pattern = false;
+        for i in 0..line.len() {
+            if line[i] == '?' {
+                continue;
+            }
+            let index_in_pattern = i % pattern_length_guess;
+            let existing = fingerprint.insert(index_in_pattern, line[i]);
+            if existing.is_some() && existing.unwrap() != line[i] {
+                known_not_pattern = true;
+                shortest_theoretical_pattern_length += 1;
+                break;
+            }
+        }
+        if known_not_pattern {
+            continue;
+        }
+        dbg!(shortest_theoretical_pattern_length);
+
         for i in 0..pattern_length_guess {
             if line[i] != '?' {
                 continue;
@@ -112,3 +136,10 @@ pub fn part2() {
 // sidenote: do we even need to know the pattern? or just the size?
 
 // or maybe we just put a heuristic in front of the brute force?
+
+// wait - we can "fingerprint" a pattern.
+// let's try 4:
+// ??bg?v??
+// pattern would have to be ??bg, if valid
+// then from ?v?? we know the second one has to be v
+// so actually it can be constrained to ?vbg
