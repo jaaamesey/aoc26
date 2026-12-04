@@ -54,9 +54,7 @@ fn get_pattern_length(line: Vec<char>) -> usize {
     loop {
         let mut pattern_broken = false;
         for i in 0..line.len() {
-            if line[i] != line[i % pattern_len]
-            //    && (line[i] != '?' && line[i % pattern_len] != '?')
-            {
+            if line[i] != line[i % pattern_len] {
                 pattern_broken = true;
                 break;
             }
