@@ -66,4 +66,25 @@ fn get_pattern_length(line: Vec<char>) -> usize {
     }
 }
 
-pub fn part2() {}
+pub fn part2() {
+    let colors = vec!['r', 'o', 'y', 'g', 'b', 'v'];
+    let line = include_str!("./test_input.txt")
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect::<Vec<char>>();
+    dbg!(&line);
+    let char_indexes_to_replace: Vec<usize> = (0..line.len()).filter(|i| line[*i] == '?').collect();
+    let mut shortest_pattern_length = usize::MAX;
+    loop {
+        let mut transformed_line = line.clone();
+        for i in &char_indexes_to_replace {
+            transformed_line[*i] = colors[fastrand::usize(0..colors.len())];
+        }
+
+        let last = shortest_pattern_length;
+        shortest_pattern_length = shortest_pattern_length.min(get_pattern_length(transformed_line));
+        if last != shortest_pattern_length {
+            dbg!(shortest_pattern_length);
+        }
+    }
+}
