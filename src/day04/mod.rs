@@ -19,10 +19,11 @@ pub fn part2() {
 fn get_shortest_pattern_length(line: &Vec<char>) -> usize {
     // This happened to produce the right answer in both test and real, but worst case we could add extra checks?
     let mut shortest_theoretical_pattern_length = 1;
+    let mut fingerprint = HashMap::<usize, char>::with_capacity(line.len());
     loop {
+        fingerprint.clear();
         let pattern_length_guess = shortest_theoretical_pattern_length;
 
-        let mut fingerprint = HashMap::<usize, char>::new();
         let mut known_not_pattern = false;
         for i in 0..line.len() {
             if line[i] == '?' {
