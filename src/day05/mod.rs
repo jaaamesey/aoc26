@@ -63,7 +63,7 @@ fn perform_command(command: &String, value: u32) -> u32 {
     if command == "oct" {
         return format!("{:o}", value).parse().unwrap();
     }
-    if command.contains("->") {
+    if command.len() == 4 {
         let from = command.chars().next().unwrap();
         let to = command.chars().last().unwrap();
         return value
@@ -74,10 +74,10 @@ fn perform_command(command: &String, value: u32) -> u32 {
             .parse()
             .unwrap();
     }
-    if command.starts_with("/") {
+    if command.chars().next().unwrap() == '/' {
         return value / command[1..].parse::<u32>().unwrap();
     }
-    if command.starts_with("*") {
+    if command.chars().next().unwrap() == '*' {
         return value * command[1..].parse::<u32>().unwrap();
     }
     return value * 10 + command.parse::<u32>().unwrap();
