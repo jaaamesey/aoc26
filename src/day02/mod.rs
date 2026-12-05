@@ -1,7 +1,6 @@
 use std::dbg;
 
 use hashbrown::HashMap;
-use hashbrown::HashSet;
 
 pub fn part1() {
     let pattern_source = "roygbv";
@@ -48,17 +47,17 @@ pub fn part2() {
 
     let program = include_str!("./real_input.txt").chars().collect::<Vec<_>>();
 
-    let mut found_chars = HashSet::<char>::new();
+    let mut found_chars: u8 = 0;
 
     for char in program.iter() {
-        found_chars.insert(*char);
+        found_chars |= 1 << pattern.find(*char).unwrap();
     }
 
     let mut loss = 0;
     let mut curr_gap = 0;
-    for char in pattern.chars() {
+    for i in 0..pattern.len() {
         curr_gap += 1;
-        if found_chars.contains(&char) {
+        if (found_chars & (1 << i)) != 0 {
             loss += curr_gap;
             curr_gap = 0;
         }
