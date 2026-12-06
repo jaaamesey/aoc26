@@ -170,8 +170,12 @@ pub fn part2() {
     let mut grid = HashMap::<u32, (i32, i32)>::with_capacity(num_nodes);
     // Not the corner, but the first edge, so we can use it to check below
     let mut prev_first_edge = 0 as u32;
-    for ring in rings {
+    let mut prev_second_edge = 0 as u32;
+    for mut ring in rings {
         let ring_width = ring_length_to_width(ring.len());
+        // uhh why is this duplicated sometimes
+        // this is straight up wrong
+        dbg!(ring.len(), ring_width);
         // If first iteration, or last
         if grid.len() == 0 || ring.len() < 2 {
             for (i, id) in ring.iter().enumerate() {
@@ -179,10 +183,10 @@ pub fn part2() {
             }
             if ring.len() > 1 {
                 prev_first_edge = ring[1];
+                prev_second_edge = ring[2];
             }
             continue;
         }
-        // TODO: do we need to try flip too?
         // outer ring[1] should connect to inner ring[0], right?
         let mut attempted_offset = 0;
         loop {
@@ -190,6 +194,10 @@ pub fn part2() {
                 .get(&prev_first_edge)
                 .unwrap()
                 .contains(&ring[attempted_offset])
+                && connections
+                    .get(&prev_second_edge)
+                    .unwrap()
+                    .contains(&ring[(attempted_offset + 1) % ring.len()])
             {
                 dbg!("Correct rotation!", attempted_offset, ring.len());
                 for (i, id) in ring.iter().enumerate() {
@@ -201,23 +209,53 @@ pub fn part2() {
                             ((i + attempted_offset) % ring.len()) as i32,
                         ),
                     );
-                    prev_first_edge = ring[1];
                 }
+                prev_first_edge = ring[(1 + attempted_offset) % ring.len()];
+                prev_second_edge = ring[(2 + attempted_offset) % ring.len()];
                 break;
             }
             attempted_offset += 1;
+            if attempted_offset >= ring.len() {
+                dbg!("Reversing");
+                ring.reverse();
+                attempted_offset = 0;
+            }
         }
     }
+    dbg!(grid.len()); // 1681, so stuff seems to be placed properly - it's unique
+
+    // Double check (not necessary if we're doing things right)
+    for (node, neighbours) in connections {
+        let neighbour_sum = neighbours.iter().sum::<u32>();
+        let adj_sum = vec![(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .iter()
+            .map(|(dx, dy)| {
+                let pos = grid.get(&node).unwrap();
+                grid.iter()
+                    .find(|(_, p)| **p == (pos.0 + dx, pos.1 + dy))
+                    .unwrap_or((&0, &(0, 0)))
+                    .0
+            })
+            .sum::<u32>();
+        if neighbour_sum != adj_sum {
+            // wtf nothing passes
+            dbg!(node, neighbour_sum, adj_sum, neighbours);
+            panic!();
+        }
+        dbg!("PASSED", node);
+    }
+
     // Get deltas between set coords
-    // let (set_1_id, (set_1_x, set_1_y)) = set_coords[0];
-    // let (set_2_id, (set_2_x, set_2_y)) = set_coords[1];
-    // dbg!((set_2_x - set_1_x, set_2_y - set_1_y));
-    // let (new_set_1_x, new_set_1_y) = grid.get(&set_1_id).unwrap();
-    // let (new_set_2_x, new_set_2_y) = grid.get(&set_2_id).unwrap();
+    let (set_1_id, (set_1_x, set_1_y)) = set_coords[0];
+    let (set_2_id, (set_2_x, set_2_y)) = set_coords[1];
+    dbg!((set_2_x - set_1_x, set_2_y - set_1_y));
+    let (new_set_1_x, new_set_1_y) = grid.get(&set_1_id).unwrap();
+    let (new_set_2_x, new_set_2_y) = grid.get(&set_2_id).unwrap();
     // // odd, not only are the numbers not close, they're not even deterministic???
     // // surely there's not multiple solutions
-    // dbg!((new_set_2_x - new_set_1_x, new_set_2_y - new_set_1_y));
-    // dbg!(grid.len()); // 1681, so stuff seems to be placed properly
+    dbg!((new_set_2_x - new_set_1_x, new_set_2_y - new_set_1_y));
+    // surely orientation won't change distance between points, right?
+    // interesting that the test data is similar, is my rotation wrong?
 }
 
 /**
@@ -239,7 +277,10 @@ pub fn part2() {
 /** width = isqrt(length) + 1?  */
 
 fn ring_length_to_width(length: usize) -> i32 {
-    return (length.isqrt() + 1) as i32;
+    if length < 2 {
+        return length as i32;
+    }
+    return ((length / 4) + 1) as i32;
 }
 
 // Clockwise - though might need to flip y axis?
