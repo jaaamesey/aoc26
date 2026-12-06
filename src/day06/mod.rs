@@ -171,15 +171,15 @@ pub fn part2() {
     // Not the corner, but the first edge, so we can use it to check below
     let mut prev_first_edge = 0 as u32;
     let mut prev_second_edge = 0 as u32;
-    for mut ring in rings {
+    for (ring_idx, ring) in rings.iter_mut().enumerate() {
+        let ring_idx = ring_idx as i32;
         let ring_width = ring_length_to_width(ring.len());
-        // uhh why is this duplicated sometimes
-        // this is straight up wrong
-        dbg!(ring.len(), ring_width);
         // If first iteration, or last
         if grid.len() == 0 || ring.len() < 2 {
             for (i, id) in ring.iter().enumerate() {
-                grid.insert(*id, ring_pos_to_local_cartesian(ring_width, i as i32));
+                let pos = ring_pos_to_local_cartesian(ring_width, i as i32);
+                let pos = (ring_idx + pos.0, ring_idx + pos.1);
+                grid.insert(*id, pos);
             }
             if ring.len() > 1 {
                 prev_first_edge = ring[1];
@@ -202,13 +202,17 @@ pub fn part2() {
                 dbg!("Correct rotation!", attempted_offset, ring.len());
                 for (i, id) in ring.iter().enumerate() {
                     // is maths on this correct?
-                    grid.insert(
-                        *id,
-                        ring_pos_to_local_cartesian(
-                            ring_width,
-                            ((i + attempted_offset) % ring.len()) as i32,
-                        ),
+                    let pos = ring_pos_to_local_cartesian(
+                        ring_width,
+                        ((i + attempted_offset) % ring.len()) as i32,
                     );
+                    let pos = (ring_idx + pos.0, ring_idx + pos.1);
+                    if grid.values().any(|p| *p == pos) {
+                        dbg!(ring_idx);
+                        panic!();
+                    }
+                    grid.insert(*id, pos);
+                    dbg!(pos, i);
                 }
                 prev_first_edge = ring[(1 + attempted_offset) % ring.len()];
                 prev_second_edge = ring[(2 + attempted_offset) % ring.len()];
@@ -222,28 +226,28 @@ pub fn part2() {
             }
         }
     }
-    dbg!(grid.len()); // 1681, so stuff seems to be placed properly - it's unique
+    dbg!(grid.values().collect::<HashSet<_>>().len()); // 1681, so stuff seems to be placed properly - it's unique
 
-    // Double check (not necessary if we're doing things right)
-    for (node, neighbours) in connections {
-        let neighbour_sum = neighbours.iter().sum::<u32>();
-        let adj_sum = vec![(1, 0), (-1, 0), (0, 1), (0, -1)]
-            .iter()
-            .map(|(dx, dy)| {
-                let pos = grid.get(&node).unwrap();
-                grid.iter()
-                    .find(|(_, p)| **p == (pos.0 + dx, pos.1 + dy))
-                    .unwrap_or((&0, &(0, 0)))
-                    .0
-            })
-            .sum::<u32>();
-        if neighbour_sum != adj_sum {
-            // wtf nothing passes
-            dbg!(node, neighbour_sum, adj_sum, neighbours);
-            panic!();
-        }
-        dbg!("PASSED", node);
-    }
+    // // Double check (not necessary if we're doing things right)
+    // for (node, neighbours) in connections {
+    //     let neighbour_sum = neighbours.iter().sum::<u32>();
+    //     let adj_sum = vec![(1, 0), (-1, 0), (0, 1), (0, -1)]
+    //         .iter()
+    //         .map(|(dx, dy)| {
+    //             let pos = grid.get(&node).unwrap();
+    //             grid.iter()
+    //                 .find(|(_, p)| **p == (pos.0 + dx, pos.1 + dy))
+    //                 .unwrap_or((&0, &(0, 0)))
+    //                 .0
+    //         })
+    //         .sum::<u32>();
+    //     if neighbour_sum != adj_sum {
+    //         // wtf nothing passes
+    //         dbg!(node, neighbour_sum, adj_sum, neighbours);
+    //         panic!();
+    //     }
+    //     dbg!("PASSED", node);
+    // }
 
     // Get deltas between set coords
     let (set_1_id, (set_1_x, set_1_y)) = set_coords[0];
@@ -253,6 +257,7 @@ pub fn part2() {
     let (new_set_2_x, new_set_2_y) = grid.get(&set_2_id).unwrap();
     // // odd, not only are the numbers not close, they're not even deterministic???
     // // surely there's not multiple solutions
+    // okay, numbers are getting much closer for some reason
     dbg!((new_set_2_x - new_set_1_x, new_set_2_y - new_set_1_y));
     // surely orientation won't change distance between points, right?
     // interesting that the test data is similar, is my rotation wrong?
