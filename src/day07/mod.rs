@@ -2,15 +2,7 @@ use hashbrown::{HashMap, HashSet};
 
 pub fn part1() {
     let input_str = include_str!("./real_input.txt");
-    // ignore parsing for now, that's straightforward, just a bit tedious.
-    // how do we deal with unknowns?
-    // I guess we can store min/max ranges of possible positions something is at?
-    // what if we start with preset positions
-    // then offsets that reference known positions (running in a loop until settled)
-    // then betweens (running in a loop until settled)
-    // actually the top 2 should be the same loop right?
 
-    // Change to String if we run into borrow checker issues
     let mut instructions_to_settle = HashSet::<&str>::new();
     for line in input_str.lines() {
         instructions_to_settle.insert(line);
