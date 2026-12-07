@@ -276,10 +276,11 @@ pub fn part2() {
             // dbg!("found");
             let found_pos = grid.get(&2026).unwrap();
             let transformed = (found_pos.0 - offset.0, found_pos.1 - offset.1);
-            let is_new = candidates.insert(transformed);
-            if is_new {
-                dbg!(transformed);
-            }
+            dbg!(transformed);
+            break;
+            // if is_new {
+            //     dbg!(transformed);
+            // }
         }
         // surely orientation won't change distance between points, right?
         // interesting that the test data is similar, is my rotation wrong?
