@@ -20,11 +20,11 @@ pub fn part1() {
     }
 
     while instructions_to_settle.len() > 0 {
-        let instructions = instructions_to_settle
+        for instruction in instructions_to_settle
             .iter()
             .map(|s| *s)
-            .collect::<Vec<&str>>();
-        for instruction in instructions {
+            .collect::<Vec<&str>>()
+        {
             if instruction.contains(" from ") {
                 let mut words = instruction.split_whitespace();
                 let target_id = words.next().unwrap();
